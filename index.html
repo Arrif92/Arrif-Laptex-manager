@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172b4d">
+<title>Arrif Laptex Manager</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--navy:#172b4d;--blue:#315b91;--bg:#f3f5f8;--card:#fff;--ink:#172033;--muted:#667085;--line:#e4e8ef;--green:#16845b;--orange:#b76e13;--red:#bd3d3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 16px 15px;position:sticky;top:0;z-index:5}
+.brand{font-size:20px;font-weight:800;letter-spacing:.5px}.sub{font-size:11px;color:#cbd7e8;margin-top:4px;letter-spacing:1px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:65px;z-index:4}
+nav button{white-space:nowrap;border:0;border-radius:9px;background:#edf1f6;color:#334155;padding:10px 12px;font-weight:650}
+nav button.active{background:var(--navy);color:#fff}
+main{max-width:900px;margin:auto;padding:14px 13px 90px}.page{display:none}.page.active{display:block}
+h2{font-size:20px;margin:9px 0 14px}.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 7px #172b4d08}
+.metric{font-size:25px;font-weight:800;margin:7px 0 2px}.metric-label{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,.btn{cursor:pointer;border:0;border-radius:10px;padding:11px 14px;font-weight:700;background:var(--navy);color:white}
+button.secondary,.btn.secondary{background:#e9eef5;color:#233650}button.danger{background:#fff0f0;color:var(--red)}
+button.small{padding:7px 9px;font-size:12px}
+label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #d5dce6;border-radius:9px;padding:11px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.full{grid-column:1/-1}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:#fff}
+.itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.itemtitle{font-weight:800}.tag{font-size:11px;padding:5px 8px;border-radius:30px;background:#eef2f7;color:#334155;white-space:nowrap}
+.tag.green{background:#e6f5ee;color:#126644}.tag.orange{background:#fff3df;color:#8a520b}.tag.red{background:#ffeded;color:#a22b2b}
+.itemmeta{font-size:13px;color:var(--muted);line-height:1.6;margin-top:7px}
+.itemactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.search{margin:10px 0}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.notice{padding:12px;border-radius:10px;background:#fff7e8;color:#775016;font-size:13px;line-height:1.5}
+footer{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:25px 8px}
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.cards{gap:8px}.card{padding:12px}.metric{font-size:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand">ARRIF LAPТEX</div><div class="sub">GESTION DE MAINTENANCE INFORMATIQUE</div></header>
+<nav id="nav">
+<button class="active" data-page="dashboard">Tableau</button>
+<button data-page="repairs">Réparations</button>
+<button data-page="stock">Stock</button>
+<button data-page="finance">Caisse</button>
+<button data-page="backup">Sauvegarde</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>Tableau de bord</h2>
+<div class="cards">
+<div class="card"><div class="metric" id="mTotal">0</div><div class="metric-label">Appareils enregistrés</div></div>
+<div class="card"><div class="metric" id="mOpen">0</div><div class="metric-label">En cours / en attente</div></div>
+<div class="card"><div class="metric" id="mReady">0</div><div class="metric-label">Prêts à remettre</div></div>
+<div class="card"><div class="metric" id="mIncome">0 €</div><div class="metric-label">Paiements reçus</div></div>
+</div>
+<div class="actions"><button onclick="showPage('repairs');newRepair()">＋ Nouvelle réparation</button><button class="secondary" onclick="showPage('finance')">Ajouter une dépense</button></div>
+<div class="panel"><b>Dernières réparations</b><div id="recent"></div></div>
+</section>
+<section id="repairs" class="page">
+<h2>Réparations</h2>
+<div class="actions"><button onclick="newRepair()">＋ Nouvelle fiche</button></div>
+<input class="search" id="repairSearch" placeholder="Rechercher : client, appareil, numéro..." oninput="renderRepairs()">
+<div id="repairList"></div>
+</section>
+<section id="repairForm" class="page">
+<h2 id="repairFormTitle">Nouvelle réparation</h2>
+<div class="panel">
+<form id="rf" onsubmit="saveRepair(event)">
+<input type="hidden" id="rId">
+<div class="formgrid">
+<div><label>Numéro</label><input id="rCode" readonly></div>
+<div><label>Date de réception</label><input id="rDate" type="date" required></div>
+<div><label>Nom du client *</label><input id="rClient" required></div>
+<div><label>Téléphone / WhatsApp</label><input id="rPhone" inputmode="tel"></div>
+<div><label>Marque / modèle *</label><input id="rDevice" placeholder="HP ProBook 450 G6" required></div>
+<div><label>Mot de passe (facultatif)</label><input id="rPassword" placeholder="À éviter si non nécessaire"></div>
+<div class="full"><label>Panne signalée *</label><textarea id="rIssue" required></textarea></div>
+<div class="full"><label>Diagnostic / travail effectué</label><textarea id="rWork"></textarea></div>
+<div><label>Statut</label><select id="rStatus"><option>Reçu</option><option>En diagnostic</option><option>En réparation</option><option>En attente de pièce</option><option>Réparé</option><option>Prêt à remettre</option><option>Remis au client</option><option>Irréparable</option></select></div>
+<div><label>Coût réparation (€)</label><input id="rPrice" type="number" min="0" step=".01" value="0"></div>
+<div><label>Coût des pièces (€)</label><input id="rParts" type="number" min="0" step=".01" value="0"></div>
+<div><label>Montant payé (€)</label><input id="rPaid" type="number" min="0" step=".01" value="0"></div>
+<div class="full"><label>Notes</label><textarea id="rNotes"></textarea></div>
+</div>
+<div class="actions"><button type="submit">Enregistrer</button><button type="button" class="secondary" onclick="showPage('repairs')">Annuler</button></div>
+</form>
+</div>
+</section>
+<section id="stock" class="page">
+<h2>Stock / Pièces</h2>
+<div class="panel">
+<form id="sf" onsubmit="saveStock(event)">
+<input type="hidden" id="sId">
+<div class="formgrid">
+<div><label>Nom de la pièce *</label><input id="sName" required placeholder="Connecteur DC HP"></div>
+<div><label>Référence</label><input id="sRef"></div>
+<div><label>Quantité</label><input id="sQty" type="number" min="0" step="1" value="1"></div>
+<div><label>Prix unitaire (€)</label><input id="sPrice" type="number" min="0" step=".01" value="0"></div>
+</div>
+<div class="actions"><button type="submit">Ajouter / modifier</button><button type="button" class="secondary" onclick="resetStock()">Effacer</button></div>
+</form>
+</div>
+<div id="stockList"></div>
+</section>
+<section id="finance" class="page">
+<h2>Caisse</h2>
+<div class="cards">
+<div class="card"><div class="metric" id="fIncome">0 €</div><div class="metric-label">Total encaissé</div></div>
+<div class="card"><div class="metric" id="fExpenses">0 €</div><div class="metric-label">Dépenses enregistrées</div></div>
+<div class="card"><div class="metric" id="fBalance">0 €</div><div class="metric-label">Solde net de caisse</div></div>
+<div class="card"><div class="metric" id="fDue">0 €</div><div class="metric-label">Reste à recevoir (réparations)</div></div>
+</div>
+<div class="panel" style="margin-top:12px">
+<b>Ajouter une dépense</b>
+<form id="ef" onsubmit="saveExpense(event)">
+<label>Description *</label><input id="eDesc" required placeholder="Achat de composants">
+<div class="formgrid"><div><label>Date</label><input id="eDate" type="date" required></div><div><label>Montant (€)</label><input id="eAmount" type="number" min="0.01" step=".01" required></div></div>
+<div class="actions"><button type="submit">Enregistrer la dépense</button></div>
+</form>
+</div>
+<div class="panel" style="margin-top:12px"><b>Historique des dépenses</b><div id="expenseList"></div></div>
+</section>
+<section id="backup" class="page">
+<h2>Sauvegarde des données</h2>
+<div class="notice">Vos données sont enregistrées localement sur cet iPad. Elles ne sont pas envoyées sur Internet. Faites une sauvegarde régulièrement et après chaque journée de travail importante.</div>
+<div class="panel" style="margin-top:12px">
+<b>Exporter une sauvegarde</b><p class="muted">Télécharge un fichier JSON contenant les réparations, le stock et la caisse.</p>
+<button onclick="exportBackup()">Télécharger la sauvegarde</button>
+<hr>
+<b>Restaurer une sauvegarde</b><p class="muted">Choisissez un fichier JSON précédemment exporté. Les données actuelles seront remplacées.</p>
+<input type="file" id="importFile" accept=".json,application/json">
+<div class="actions"><button class="secondary" onclick="importBackup()">Restaurer les données</button></div>
+<hr>
+<b>Effacer toutes les données</b><p class="muted">Cette action est définitive. Exportez d'abord une sauvegarde.</p>
+<button class="danger" onclick="clearAll()">Tout effacer</button>
+</div>
+</section>
+</main>
+<footer>ARRIF LAPТEX • Version locale • Données conservées sur cet appareil</footer>
+<script>
+const KEY='arrif_laptex_v1';
+let db={repairs:[],stock:[],expenses:[],seq:1};
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x}}catch(e){}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function money(n){return (Number(n)||0).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function newRepair(){document.getElementById('rf').reset();document.getElementById('rId').value='';document.getElementById('rCode').value='AL'+String(db.seq).padStart(3,'0');document.getElementById('rDate').value=today();document.getElementById('rStatus').value='Reçu';document.getElementById('repairFormTitle').textContent='Nouvelle réparation';showPage('repairForm')}
+function saveRepair(e){e.preventDefault();let id=document.getElementById('rId').value;let old=db.repairs.find(x=>x.id===id);let x={id:id||String(Date.now()),code:document.getElementById('rCode').value,date:document.getElementById('rDate').value,client:document.getElementById('rClient').value.trim(),phone:document.getElementById('rPhone').value,device:document.getElementById('rDevice').value.trim(),password:document.getElementById('rPassword').value,issue:document.getElementById('rIssue').value,work:document.getElementById('rWork').value,status:document.getElementById('rStatus').value,price:+document.getElementById('rPrice').value,parts:+document.getElementById('rParts').value,paid:+document.getElementById('rPaid').value,notes:document.getElementById('rNotes').value};if(old)db.repairs=db.repairs.map(a=>a.id===id?x:a);else{db.repairs.unshift(x);db.seq++}persist();showPage('repairs')}
+function editRepair(id){let x=db.repairs.find(a=>a.id===id);if(!x)return;showPage('repairForm');document.getElementById('repairFormTitle').textContent='Modifier '+x.code;for(let [k,v] of Object.entries({rId:x.id,rCode:x.code,rDate:x.date,rClient:x.client,rPhone:x.phone,rDevice:x.device,rPassword:x.password,rIssue:x.issue,rWork:x.work,rStatus:x.status,rPrice:x.price,rParts:x.parts,rPaid:x.paid,rNotes:x.notes}))document.getElementById(k).value=v??''}
+function deleteRepair(id){if(confirm('Supprimer cette fiche ?')){db.repairs=db.repairs.filter(x=>x.id!==id);persist()}}
+function renderRepairs(){let q=(document.getElementById('repairSearch')?.value||'').toLowerCase();let a=db.repairs.filter(x=>(x.code+' '+x.client+' '+x.device+' '+x.issue).toLowerCase().includes(q));document.getElementById('repairList').innerHTML=a.length?a.map(x=>`<div class="item"><div class="itemtop"><div><div class="itemtitle">${esc(x.code)} • ${esc(x.device)}</div><div class="muted">${esc(x.client)} · ${esc(x.date)}</div></div><span class="tag ${x.status==='Prêt à remettre'||x.status==='Réparé'?'green':x.status==='Irréparable'?'red':'orange'}">${esc(x.status)}</span></div><div class="itemmeta">Panne : ${esc(x.issue)}<br>Prix : ${money(x.price)} · Payé : ${money(x.paid)} · Reste : ${money(Math.max(0,x.price-x.paid))}</div><div class="itemactions"><button class="small" onclick="editRepair('${x.id}')">Modifier</button><button class="small secondary" onclick="printRepair('${x.id}')">Fiche / imprimer</button><button class="small danger" onclick="deleteRepair('${x.id}')">Supprimer</button></div></div>`).join(''):'<div class="empty">Aucune réparation enregistrée.</div>'}
+function printRepair(id){let x=db.repairs.find(a=>a.id===id);let w=window.open('','_blank');if(!w){alert('Autorisez les fenêtres surgissantes pour imprimer.');return}w.document.write(`<html><head><title>${esc(x.code)}</title><style>body{font:16px Arial;padding:25px}h1{color:#172b4d}p{line-height:1.6}</style></head><body><h1>ARRIF LAPТEX</h1><h3>Fiche de réparation ${esc(x.code)}</h3><p>Date : ${esc(x.date)}<br>Client : ${esc(x.client)}<br>Téléphone : ${esc(x.phone)}<br>Appareil : ${esc(x.device)}<br>Panne : ${esc(x.issue)}<br>Diagnostic / travail : ${esc(x.work)}<br>Statut : ${esc(x.status)}<br>Prix : ${money(x.price)}<br>Payé : ${money(x.paid)}<br>Reste : ${money(Math.max(0,x.price-x.paid))}</p><p>Merci de votre confiance.</p><script>window.print()<\/script></body></html>`);w.document.close()}
+function saveStock(e){e.preventDefault();let id=document.getElementById('sId').value;let x={id:id||String(Date.now()),name:document.getElementById('sName').value,ref:document.getElementById('sRef').value,qty:+document.getElementById('sQty').value,price:+document.getElementById('sPrice').value};if(id)db.stock=db.stock.map(a=>a.id===id?x:a);else db.stock.unshift(x);resetStock();persist()}
+function resetStock(){document.getElementById('sf').reset();document.getElementById('sId').value='';document.getElementById('sQty').value=1;document.getElementById('sPrice').value=0}
+function editStock(id){let x=db.stock.find(a=>a.id===id);if(!x)return;for(let [k,v] of Object.entries({sId:x.id,sName:x.name,sRef:x.ref,sQty:x.qty,sPrice:x.price}))document.getElementById(k).value=v}
+function deleteStock(id){if(confirm('Supprimer cette pièce ?')){db.stock=db.stock.filter(x=>x.id!==id);persist()}}
+function renderStock(){document.getElementById('stockList').innerHTML=db.stock.length?db.stock.map(x=>`<div class="item"><div class="itemtop"><b>${esc(x.name)}</b><span class="tag ${x.qty<=1?'orange':'green'}">${x.qty} en stock</span></div><div class="itemmeta">Réf. : ${esc(x.ref||'—')} · Prix unitaire : ${money(x.price)}</div><div class="itemactions"><button class="small" onclick="editStock('${x.id}')">Modifier</button><button class="small danger" onclick="deleteStock('${x.id}')">Supprimer</button></div></div>`).join(''):'<div class="empty">Aucune pièce enregistrée.</div>'}
+function saveExpense(e){e.preventDefault();db.expenses.unshift({id:String(Date.now()),desc:document.getElementById('eDesc').value,date:document.getElementById('eDate').value,amount:+document.getElementById('eAmount').value});document.getElementById('ef').reset();document.getElementById('eDate').value=today();persist()}
+function deleteExpense(id){if(confirm('Supprimer cette dépense ?')){db.expenses=db.expenses.filter(x=>x.id!==id);persist()}}
+function renderFinance(){let inc=db.repairs.reduce((s,x)=>s+(+x.paid||0),0),exp=db.expenses.reduce((s,x)=>s+(+x.amount||0),0),due=db.repairs.reduce((s,x)=>s+Math.max(0,(+x.price||0)-(+x.paid||0)),0);document.getElementById('fIncome').textContent=money(inc);document.getElementById('fExpenses').textContent=money(exp);document.getElementById('fBalance').textContent=money(inc-exp);document.getElementById('fDue').textContent=money(due);document.getElementById('expenseList').innerHTML=db.expenses.length?db.expenses.map(x=>`<div class="item"><div class="itemtop"><b>${esc(x.desc)}</b><b>${money(x.amount)}</b></div><div class="itemmeta">${esc(x.date)}</div><div class="itemactions"><button class="small danger" onclick="deleteExpense('${x.id}')">Supprimer</button></div></div>`).join(''):'<div class="empty">Aucune dépense.</div>'}
+function renderDashboard(){let inc=db.repairs.reduce((s,x)=>s+(+x.paid||0),0);document.getElementById('mTotal').textContent=db.repairs.length;document.getElementById('mOpen').textContent=db.repairs.filter(x=>!['Remis au client','Irréparable'].includes(x.status)).length;document.getElementById('mReady').textContent=db.repairs.filter(x=>x.status==='Prêt à remettre'||x.status==='Réparé').length;document.getElementById('mIncome').textContent=money(inc);let a=db.repairs.slice(0,5);document.getElementById('recent').innerHTML=a.length?a.map(x=>`<div class="item"><b>${esc(x.code)} · ${esc(x.device)}</b><div class="itemmeta">${esc(x.client)} · ${esc(x.status)}</div></div>`).join(''):'<div class="empty">Aucune activité pour le moment.</div>'}
+function renderAll(){renderDashboard();renderRepairs();renderStock();renderFinance()}
+function exportBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ArrifLaptex-sauvegarde-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
+function importBackup(){let f=document.getElementById('importFile').files[0];if(!f){alert('Choisissez d’abord un fichier JSON.');return}let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.repairs)||!Array.isArray(x.stock)||!Array.isArray(x.expenses))throw 0;if(confirm('Remplacer toutes les données actuelles par cette sauvegarde ?')){db={...db,...x};persist();alert('Sauvegarde restaurée.')}}catch(e){alert('Fichier de sauvegarde invalide.')}};r.readAsText(f)}
+function clearAll(){if(confirm('Effacer définitivement toutes les données ?')){db={repairs:[],stock:[],expenses:[],seq:1};persist()}}
+load();document.getElementById('eDate').value=today();renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
